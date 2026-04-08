@@ -12,6 +12,11 @@ class Settings(BaseSettings):
 
     mongo_uri: str = "mongodb://localhost:27017"
     mongo_db_name: str = "face_attendance"
+    default_admin_name: str = "Principal"
+    default_admin_email: str = "principal@frams.edu"
+    default_admin_password: str = "principal123"
+    bootstrap_default_admin: bool = True
+    bootstrap_demo_data: bool = False
 
     cors_origins: list[str] = [
         "http://localhost:5173",

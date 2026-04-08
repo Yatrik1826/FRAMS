@@ -13,16 +13,33 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.api_prefix}/auth/login
 class CurrentUser:
     user_id: str
     role: str
+    branch: str | None = None
+    linked_student_id: str | None = None
 
 
-def decode_token(token: str = Depends(oauth2_scheme)) -> CurrentUser:
+def normalize_role(role: str | None) -> str:
+    aliases = {
+        "admin": "principal",
+        "principal": "principal",
+        "teacher": "teacher",
+        "student": "student",
+    }
+    normalized = aliases.get((role or "").strip().lower())
+    if not normalized:
+        raise ValueError("Invalid user role")
+    return normalized
+
+
+def decode_token_value(token: str) -> CurrentUser:
     try:
         payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
         user_id = payload.get("sub")
-        role = payload.get("role")
+        role = normalize_role(payload.get("role"))
+        branch = payload.get("branch")
+        linked_student_id = payload.get("linked_student_id")
         if not user_id or not role:
             raise ValueError("Invalid token payload")
-        return CurrentUser(user_id=user_id, role=role)
+        return CurrentUser(user_id=user_id, role=role, branch=branch, linked_student_id=linked_student_id)
     except (JWTError, ValueError) as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -30,9 +47,15 @@ def decode_token(token: str = Depends(oauth2_scheme)) -> CurrentUser:
         ) from exc
 
 
+def decode_token(token: str = Depends(oauth2_scheme)) -> CurrentUser:
+    return decode_token_value(token)
+
+
 def require_roles(*roles: str):
+    normalized_roles = {normalize_role(role) for role in roles}
+
     def _dependency(user: CurrentUser = Depends(decode_token)) -> CurrentUser:
-        if user.role not in roles:
+        if user.role not in normalized_roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Insufficient permissions",

@@ -4,7 +4,7 @@ Enterprise-grade full-stack attendance platform using face recognition, built wi
 
 ## Features
 
-- JWT authentication with RBAC (`admin`, `teacher`, `student`)
+- JWT authentication with RBAC (`principal`, `teacher`, `student`)
 - Student lifecycle management
 - Face registration and encoding persistence
 - Real-time webcam recognition loop
@@ -80,20 +80,38 @@ npm run dev
 Frontend URL:
 - `http://localhost:5173`
 
-## Seed Admin User (first run)
+## Default Principal (first run)
 
-Use `POST /api/v1/auth/register` with:
+On first startup, the backend automatically creates a default principal user if the `users`
+collection is empty. The defaults are:
 
 ```json
 {
-  "name": "System Admin",
-  "email": "admin@attendance.com",
-  "password": "admin123",
-  "role": "admin"
+  "name": "Principal",
+  "email": "principal@frams.edu",
+  "password": "principal123",
+  "role": "principal"
 }
 ```
 
-Then login from the UI.
+You can change these values in `backend/.env` with `DEFAULT_ADMIN_NAME`,
+`DEFAULT_ADMIN_EMAIL`, `DEFAULT_ADMIN_PASSWORD`, or disable bootstrapping with
+`BOOTSTRAP_DEFAULT_ADMIN=false`.
+
+After the first account exists, only a principal can create more users.
+
+## User Login Flow
+
+1. Sign in as the default principal.
+2. Open `Principal Hub`.
+3. Create faculty and student accounts with email + temporary password.
+4. Share those credentials with the user.
+5. Faculty and students sign in from the normal login page with the credentials created by the principal.
+
+Role access:
+- `Principal`: full platform control, user management, logs, reports, live attendance.
+- `Faculty`: student directory, face registration, live attendance, reports.
+- `Student`: attendance history, dashboard summary, profile.
 
 ## Recognition Flow
 

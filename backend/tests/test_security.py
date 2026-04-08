@@ -8,6 +8,6 @@ def test_password_hashing_and_verify():
 
 
 def test_create_access_token():
-    token = create_access_token(subject="user-1", role="admin")
+    token = create_access_token(subject="user-1", role="principal")
     assert isinstance(token, str)
     assert token.count(".") == 2

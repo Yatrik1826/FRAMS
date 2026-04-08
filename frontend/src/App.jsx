@@ -26,17 +26,20 @@ const App = () => {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
 
-        <Route element={<ProtectedRoute roles={["admin", "teacher", "student"]} />}>
+        <Route element={<ProtectedRoute roles={["principal", "teacher", "student"]} />}>
           <Route element={<AppLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/students" element={<StudentManagementPage />} />
-            <Route path="/face-registration" element={<FaceRegistrationPage />} />
-            <Route path="/attendance-monitoring" element={<AttendanceMonitoringPage />} />
             <Route path="/reports" element={<ReportsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
-            <Route element={<ProtectedRoute roles={["admin"]} />}>
-              <Route path="/admin" element={<AdminPanelPage />} />
+            <Route element={<ProtectedRoute roles={["principal", "teacher"]} />}>
+              <Route path="/students" element={<StudentManagementPage />} />
+              <Route path="/face-registration" element={<FaceRegistrationPage />} />
+              <Route path="/attendance-monitoring" element={<AttendanceMonitoringPage />} />
+            </Route>
+            <Route element={<ProtectedRoute roles={["principal"]} />}>
+              <Route path="/principal" element={<AdminPanelPage />} />
+              <Route path="/admin" element={<Navigate to="/principal" replace />} />
             </Route>
           </Route>
         </Route>
